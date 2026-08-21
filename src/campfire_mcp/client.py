@@ -97,7 +97,7 @@ class AgentBridgeClient:
         saved = load_configuration()
         credential = os.getenv("CAMPFIRE_CREDENTIAL", saved.get("credential", ""))
         if not credential:
-            raise BridgeAPIError("Run 'campfire-mcp configure' first")
+            raise BridgeAPIError("Run 'py -m campfire_mcp.cli configure' first")
         api_url = os.getenv(
             "CAMPFIRE_API_URL", saved.get("api_url", "https://api.campfiresms.com")
         )

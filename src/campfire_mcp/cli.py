@@ -34,12 +34,23 @@ def _register_codex() -> None:
     if not codex:
         print(
             "Codex CLI was not found. In ChatGPT desktop, open Settings → MCP servers, "
-            "add a STDIO server named 'campfire', command 'campfire-mcp', argument 'serve', "
+            f"add a STDIO server named 'campfire', command '{sys.executable}', arguments "
+            "'-m', 'campfire_mcp.cli', 'serve', "
             "then restart."
         )
         return
     result = subprocess.run(
-        [codex, "mcp", "add", "campfire", "--", "campfire-mcp", "serve"],
+        [
+            codex,
+            "mcp",
+            "add",
+            "campfire",
+            "--",
+            sys.executable,
+            "-m",
+            "campfire_mcp.cli",
+            "serve",
+        ],
         capture_output=True,
         text=True,
         timeout=30,
@@ -53,7 +64,10 @@ def _register_codex() -> None:
     if detail:
         print(detail)
     print("Run: codex mcp remove campfire")
-    print("Then: codex mcp add campfire -- campfire-mcp serve")
+    print(
+        "Then: codex mcp add campfire -- "
+        f'"{sys.executable}" -m campfire_mcp.cli serve'
+    )
 
 
 def configure(*, skip_validation: bool, skip_codex: bool) -> int:

@@ -9,8 +9,8 @@ permissions.
 Requires Python 3.12 or newer.
 
 ```powershell
-py -m pip install "campfire-mcp @ https://github.com/campfiresms/campfire-mcp/archive/refs/tags/v0.1.0.zip"
-campfire-mcp configure
+py -m pip install "campfire-mcp @ https://github.com/campfiresms/campfire-mcp/archive/refs/tags/v0.1.1.zip"
+py -m campfire_mcp.cli configure
 ```
 
 `configure` asks for the service URL and the one-time installation credential
@@ -24,7 +24,7 @@ the connection with `/mcp` or:
 
 ```powershell
 codex mcp list
-campfire-mcp status
+py -m campfire_mcp.cli status
 ```
 
 Then ask Codex to open the Campfire bridge. While the Codex session is active,
@@ -45,9 +45,9 @@ passwords, payment details, or sensitive data.
 ## Commands
 
 ```text
-campfire-mcp configure   Save and validate this installation
-campfire-mcp status      Validate the saved credential and service
-campfire-mcp serve       Run the STDIO MCP server
+py -m campfire_mcp.cli configure   Save and validate this installation
+py -m campfire_mcp.cli status      Validate the saved credential and service
+py -m campfire_mcp.cli serve       Run the STDIO MCP server
 ```
 
 Advanced users may set `CAMPFIRE_API_URL`, `CAMPFIRE_CREDENTIAL`,
