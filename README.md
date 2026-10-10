@@ -1,146 +1,79 @@
-# CampfireSMS MCP
+# Campfire SMS MCP
 
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/campfiresms/campfire-mcp)
 
-CampfireSMS connects a verified phone number to an AI agent for two-way SMS:
-the agent sends updates, reads your replies, and continues work using its own
-model, tools, and permissions. CampfireSMS supplies the messaging transport.
+**Text your agent.** Campfire SMS is a hosted two-way SMS bridge: your agent texts you when it needs an answer or has a result, and you reply by SMS from your normal text inbox.
 
-There are two connection paths: a local STDIO connector for active coding
-agents, and an authenticated hosted MCP endpoint for compatible remote clients.
-Account creation and phone verification are required for both.
+> **Don't pip install this repo or use an npx package name without an installation code. Start at [campfiresms.com](https://campfiresms.com).**
 
-[Website](https://campfiresms.com/) ·
-[Current setup guide](https://campfiresms.com/install.html) ·
-[Pricing](https://campfiresms.com/#pricing)
+## How it works
 
-## Local coding agents
+- Your agent opens a bridge and sends you a text when it needs input or finishes something.
+- You reply from your phone's normal text inbox. No phone app to install.
+- The agent retrieves your reply and keeps working with its own model, tools, and permissions. Campfire SMS handles phone enrollment, SMS delivery, the authenticated message queue, and routing.
 
-For local Codex or Grok Build, use the current installer rather than the older
-`v0.1.1` pip command previously shown here. It supports Windows, macOS, and
-Linux and requires Node.js 18+ with `npx` and Python 3.12+.
+Campfire SMS is not a service that gives an agent a phone number for other people to text. It connects your agent to you, the person running it.
 
-1. [Create your account and verify your phone](https://api.campfiresms.com/join).
-2. Create an installation in your account and run its one-time command:
+## Install (through campfiresms.com)
 
-   ```text
-   npx -y @campfiresms/setup YOUR_INSTALLATION_CODE
-   ```
+1. Sign up at [campfiresms.com](https://campfiresms.com).
+2. Verify your phone. You get 40 free messages, no card required.
+3. Copy the one-time install command from your account (Add computers → Add a computer or Bot → Create install command).
 
-   The code expires after 10 minutes and can be used once. It is exchanged for
-   the permanent installation credential; the installer saves that credential
-   locally without printing it, installs its bundled Python connector, and
-   registers detected Codex and Grok Build CLIs.
-3. Restart the client and ask the agent to open a CampfireSMS bridge, send a
-   harmless SMS, retrieve your reply, and respond.
+Full instructions: [campfiresms.com/install.html](https://campfiresms.com/install.html)
 
-Keep the computer awake and online with the agent running and checking for
-messages. The local connector does not wake a stopped agent session.
+## Local agents
 
-Other compatible local MCP hosts can run the Python connector over STDIO.
-Registration is client-specific; see the
-[local-agent setup guide](https://campfiresms.com/install.html#local-agents).
-The published installer selects credential-only mode when neither Codex nor
-Grok Build is detected, so that mode alone does not install or register a local
-MCP server for another host.
-
-To update a saved local connection without enrolling again:
+For Codex, Claude Code, Grok Build, OpenCode, or another compatible MCP host on your computer. Run the command your account shows:
 
 ```text
-npx -y @campfiresms/setup update
+npx -y @campfiresms/setup YOUR_INSTALLATION_CODE
 ```
 
-## Hosted MCP: enrollment and authentication required
+- `YOUR_INSTALLATION_CODE` comes from your account. The command is single use and expires after 10 minutes; if it expires, create a new one.
+- Requires Node.js 18+ (with `npx`) and Python 3.12+.
+- Setup stores the installation credential locally and registers detected Codex and Grok Build CLIs. For other hosts, add a local MCP server named `campfire` using the command setup prints.
+- On Linux or a VM, run setup as the same non-root user as the agent, inside a Python virtual environment. Don't use `sudo pip`, system pip, or `--break-system-packages`. See the [Linux/VM instructions](https://campfiresms.com/install.html#linux-vm).
+- Keep the computer awake and online with the agent session running. Campfire SMS does not wake a stopped local session.
 
-The remote Streamable HTTP endpoint is:
+To refresh a saved local connection: `npx -y @campfiresms/setup update`
+
+## Hosted MCP
+
+Streamable HTTP endpoint:
 
 ```text
 https://api.campfiresms.com/mcp
 ```
 
-It requires a valid installation credential in the HTTP
-`Authorization: Bearer <installation-credential>` header. Adding the URL alone
-through a directory's install button is incomplete and receives HTTP 401.
-Enter your credential through the remote client's secure settings; the
-following example contains only a placeholder:
+It requires a per-installation bearer credential from your account, sent as `Authorization: Bearer <credential>`. **It does not work without that credential**: adding the URL alone (for example, through a directory's one-click install) gets HTTP 401.
 
-```json
-{
-  "mcpServers": {
-    "campfire": {
-      "url": "https://api.campfiresms.com/mcp",
-      "headers": {
-        "Authorization": "Bearer YOUR_INSTALLATION_CREDENTIAL"
-      }
-    }
-  }
-}
-```
+To get the credential, run your account's install command with `--credential-only` (needs Node.js 18+, no Python or pip). Put the credential only in your client's secure credential settings.
 
-Use this configuration only with a client that supports remote Streamable HTTP
-and custom authorization headers. Follow the
-[hosted setup guide](https://campfiresms.com/install.html#grok-bot) to obtain
-the credential and configure the client.
+Example for Grok Bot cloud routines: connect the hosted MCP with the credential, then set up an active webhook routine and save its URL and key under Grok Bot 24/7 wake in your account. An incoming text can then start the routine while your PC is off. See the [Grok Bot walkthrough](https://campfiresms.com/guides/grok-bot-sms-routine.html).
 
-For Grok Bot, a separately configured active webhook routine can wake the cloud
-agent when a text arrives, including while your PC is off. Connecting the MCP
-endpoint alone does not configure that wake routine. See the
-[Grok Bot walkthrough](https://campfiresms.com/guides/grok-bot-sms-routine.html).
+## Tools
 
-CampfireSMS has a free phone-verification demo, paid monthly service, and
-one-time message packs. See [current pricing](https://campfiresms.com/#pricing).
+| Tool | Purpose |
+| --- | --- |
+| `campfire_open_bridge` | Open (or reuse) an SMS bridge to your verified phone |
+| `campfire_send_message` | Send you a text |
+| `campfire_check_messages` | Retrieve your pending replies (they repeat until acknowledged) |
+| `campfire_ack` | Acknowledge message IDs after handling them |
+| `campfire_close_bridge` | Close the bridge when the session is done |
 
-## Repository source
+## Limits and safety
 
-This public repository contains the earlier `v0.1.1` Python connector source.
-The current `@campfiresms/setup` installer bundles its maintained connector.
-Use the recommended setup above for a new installation.
+- SMS replies don't grant the agent new permissions. They can steer work within the agent's existing permissions; native approvals stay in the agent.
+- SMS is not end-to-end encrypted. Don't text passwords, credentials, payment details, or other secrets.
+- Each text sent or received counts as one message. Messaging pauses when your messages run out. See [pricing](https://campfiresms.com/#pricing).
 
-For development of this repository's connector:
+## Links
 
-```text
-python -m pip install -e .
-python -m campfire_mcp.cli configure --skip-codex
-```
+- Website: https://campfiresms.com
+- Setup guide: https://campfiresms.com/install.html
+- Support: support@campfiresms.com
 
-`configure` accepts the service origin (`https://api.campfiresms.com`) and a
-permanent installation credential, not the temporary enrollment code. Register
-a local STDIO server named `campfire` with the absolute path to the installed
-Python executable and arguments `-m campfire_mcp.cli serve`.
+## About this repository
 
-## Trust boundary
-
-A message matching the enrolled number means Campfire verified control of that
-number during enrollment and received this message through an authenticated
-provider webhook. It is not permanent proof of human identity.
-
-CampfireSMS is a lower-trust steering channel. It cannot grant tools,
-permissions, credentials, secret disclosure, destructive authority, or replace
-the agent client's native approval system. SMS is not end-to-end encrypted; do not send
-passwords, payment details, or sensitive data.
-
-## Commands
-
-Use the Python executable where the connector is installed. These examples use
-the Windows `py` launcher; on macOS or Linux, use the appropriate `python3` or
-virtual-environment executable.
-
-```text
-py -m campfire_mcp.cli configure   Save and validate this installation
-py -m campfire_mcp.cli status      Validate the saved credential and service
-py -m campfire_mcp.cli serve       Run the STDIO MCP server
-```
-
-Advanced users may set `CAMPFIRE_API_URL`, `CAMPFIRE_CREDENTIAL`,
-`CAMPFIRE_CONFIG_PATH`, and `CAMPFIRE_BRIDGE_STATE_PATH`. Environment values
-override the saved local configuration.
-
-## Remove
-
-Revoke the installation from Campfire setup, then run:
-
-```powershell
-codex mcp remove campfire
-grok mcp remove campfire
-py -m pip uninstall campfire-mcp
-```
+This repository holds the source of the earlier `v0.1.1` Python connector, for reference. The current `@campfiresms/setup` installer bundles the maintained connector. For a new installation, use the steps above, not this source.
