@@ -1,0 +1,28 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.campfiresms/campfire-mcp",
+  "title": "Campfire SMS",
+  "description": "Hosted two-way SMS bridge: your coding agent texts you when it needs an answer; you reply by SMS.",
+  "version": "0.1.0",
+  "websiteUrl": "https://campfiresms.com",
+  "repository": {
+    "url": "https://github.com/campfiresms/campfire-mcp",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://api.campfiresms.com/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Per-installation bearer credential from your campfiresms.com account (sign up and verify your phone first). Use: Bearer <credential>. Requests without it get HTTP 401.",
+          "isRequired": true,
+          "isSecret": true,
+          "format": "string",
+          "placeholder": "Bearer <credential>"
+        }
+      ]
+    }
+  ]
+}
