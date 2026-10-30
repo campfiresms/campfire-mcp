@@ -17,7 +17,7 @@ Campfire SMS is not a service that gives an agent a phone number for other peopl
 ## Install (through campfiresms.com)
 
 1. Sign up at [campfiresms.com](https://campfiresms.com).
-2. Verify your phone. You get 40 free messages, no card required.
+2. Verify your phone to start a free demo, no card required.
 3. Copy the one-time install command from your account (Add computers → Add a computer or Bot → Create install command).
 
 Full instructions: [campfiresms.com/install.html](https://campfiresms.com/install.html)
