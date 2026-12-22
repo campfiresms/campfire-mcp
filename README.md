@@ -1,6 +1,8 @@
 # Campfire SMS MCP
 
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/campfiresms/campfire-mcp)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-campfiresms-campfire-mcp-a78d8e77/badge.svg)](https://www.tensorblock.co/mcp/servers/github-campfiresms-campfire-mcp-a78d8e77)
+
 
 **Text your agent.** Campfire SMS is a hosted two-way SMS bridge: your agent texts you when it needs an answer or has a result, and you reply by SMS from your normal text inbox.
 
